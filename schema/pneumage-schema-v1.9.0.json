@@ -1,0 +1,412 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pneumage.org/schemas/v1.9.0/pneumage-master-schema.json",
+  "title": "PneumaGe Master Schema",
+  "version": "1.9.0",
+  "description": "Complete data model for PneumaGe soil gas flux measurements with comprehensive provenance, multi-channel architecture, and domain-specific metadata",
+  "type": "object",
+  "required": ["version", "record_uuid", "provenance", "site_context", "measurement_cycle"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Schema version (semantic versioning)",
+      "examples": ["1.9.0"]
+    },
+    "record_uuid": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier for this measurement record"
+    },
+    "provenance": {
+      "$ref": "#/definitions/Provenance"
+    },
+    "site_context": {
+      "$ref": "#/definitions/SiteContext"
+    },
+    "measurement_cycle": {
+      "$ref": "#/definitions/MeasurementCycle"
+    }
+  },
+  "definitions": {
+    "Provenance": {
+      "type": "object",
+      "required": ["creator", "organization", "project", "system_id"],
+      "properties": {
+        "creator": {
+          "type": "string",
+          "description": "Researcher name or identifier"
+        },
+        "organization": {
+          "type": "string",
+          "description": "Institution or research group"
+        },
+        "project": {
+          "type": "string",
+          "description": "Project identifier or name"
+        },
+        "operator_id": {
+          "type": "string",
+          "description": "Field operator ID (optional)"
+        },
+        "system_id": {
+          "type": "string",
+          "description": "Device serial number or MAC address"
+        },
+        "compute_platform": {
+          "type": "string",
+          "description": "Hardware platform (e.g., Arduino Nano 33 BLE)",
+          "examples": ["Arduino Nano 33 BLE", "ESP32", "Raspberry Pi"]
+        },
+        "firmware_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Firmware semantic version"
+        },
+        "sensor_payload": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SensorPayload"
+          },
+          "description": "Array of sensor specifications used in this measurement"
+        }
+      }
+    },
+    "SensorPayload": {
+      "type": "object",
+      "required": ["type", "model"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Sensor category",
+          "enum": ["NDIR", "PRESSURE", "HUMIDITY", "TEMPERATURE", "ACCELEROMETER", "GPS"]
+        },
+        "model": {
+          "type": "string",
+          "description": "Sensor model identifier",
+          "examples": ["SprintIR-W", "BMP390", "SHT45", "LSM6DS3"]
+        },
+        "serial": {
+          "type": "string",
+          "description": "Serial number (optional)"
+        },
+        "precision": {
+          "type": "string",
+          "description": "Measurement precision specification (optional)",
+          "examples": ["±30ppm", "±0.5°C", "±1hPa"]
+        }
+      }
+    },
+    "SiteContext": {
+      "type": "object",
+      "required": ["coordinates", "environmental_data"],
+      "properties": {
+        "active_domain": {
+          "type": "string",
+          "enum": ["NONE", "AGRICULTURE", "ARCTIC", "MARITIME", "VOLCANOLOGY"],
+          "default": "NONE",
+          "description": "Active scientific domain for domain-specific metadata"
+        },
+        "standards_compliance": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of standards this measurement complies with",
+          "examples": [["ISO-11083:2020", "ASTM D8252-19"]]
+        },
+        "coordinates": {
+          "$ref": "#/definitions/Coordinates"
+        },
+        "environmental_data": {
+          "$ref": "#/definitions/EnvironmentalData"
+        },
+        "domain_specifics": {
+          "$ref": "#/definitions/DomainSpecifics"
+        }
+      }
+    },
+    "Coordinates": {
+      "type": "object",
+      "required": ["lat", "lon", "elevation_m"],
+      "properties": {
+        "lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90,
+          "description": "Latitude in decimal degrees"
+        },
+        "lon": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180,
+          "description": "Longitude in decimal degrees"
+        },
+        "elevation_m": {
+          "type": "number",
+          "description": "Altitude above sea level in meters"
+        }
+      }
+    },
+    "EnvironmentalData": {
+      "type": "object",
+      "properties": {
+        "ambient_temp_c": {
+          "type": "number",
+          "description": "Air temperature in Celsius"
+        },
+        "barometric_pressure_pa": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Atmospheric pressure in Pascals"
+        },
+        "relative_humidity_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Relative humidity percentage"
+        }
+      }
+    },
+    "DomainSpecifics": {
+      "type": "object",
+      "description": "Domain-specific metadata containers",
+      "properties": {
+        "agriculture": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Agriculture-specific fields (e.g., cropType, soilTexture, irrigationStatus)"
+        },
+        "arctic": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Arctic-specific fields (e.g., permafrostDepth, activeLayerThickness, snowCoverDepth)"
+        },
+        "maritime": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Maritime-specific fields (e.g., waterDepth, salinityPpt, tidePhase)"
+        },
+        "volcanology": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Volcanology-specific fields (e.g., proximityToVentMeters, lastEruptionDate, tectonicContext)"
+        }
+      }
+    },
+    "MeasurementCycle": {
+      "type": "object",
+      "required": ["cycle_id", "timestamp_start", "system_vitals", "channels"],
+      "properties": {
+        "cycle_id": {
+          "type": "string",
+          "description": "Unique cycle identifier",
+          "examples": ["20260517-143022-550e8400"]
+        },
+        "timestamp_start": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp of measurement start"
+        },
+        "chamber_volume_m3": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Chamber volume in cubic meters"
+        },
+        "system_volume_m3": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Total system volume including tubing in cubic meters"
+        },
+        "system_vitals": {
+          "$ref": "#/definitions/SystemVitals"
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FluxChannel"
+          },
+          "description": "Multi-channel measurement data (CO2, CH4, Temperature, Pressure, etc.)"
+        }
+      }
+    },
+    "SystemVitals": {
+      "type": "object",
+      "required": ["battery_mv", "pump_pwm_duty_pct"],
+      "properties": {
+        "battery_mv": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Battery voltage in millivolts"
+        },
+        "pump_pwm_duty_pct": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Pump PWM duty cycle percentage"
+        },
+        "chamber_tilt_pitch": {
+          "type": "number",
+          "description": "Chamber pitch angle in degrees (optional, from accelerometer)"
+        },
+        "chamber_tilt_roll": {
+          "type": "number",
+          "description": "Chamber roll angle in degrees (optional, from accelerometer)"
+        },
+        "shock_detected": {
+          "type": "boolean",
+          "description": "IMU shock detection flag (optional)"
+        }
+      }
+    },
+    "FluxChannel": {
+      "type": "object",
+      "required": ["target_gas", "raw_data"],
+      "properties": {
+        "target_gas": {
+          "type": "string",
+          "description": "Gas species or environmental parameter",
+          "examples": ["CO2", "CH4", "N2O", "Temperature", "Pressure", "Humidity"]
+        },
+        "sensor_reference": {
+          "type": "string",
+          "description": "Reference to sensor in payload (e.g., serial number)"
+        },
+        "calibration": {
+          "$ref": "#/definitions/CalibrationData"
+        },
+        "algorithms": {
+          "type": "object",
+          "description": "Processing algorithm metadata",
+          "properties": {
+            "ransac_threshold": {
+              "type": "number",
+              "description": "RANSAC inlier threshold"
+            },
+            "min_samples": {
+              "type": "integer",
+              "description": "Minimum samples required for analysis"
+            }
+          },
+          "additionalProperties": true
+        },
+        "raw_data": {
+          "$ref": "#/definitions/ChannelData"
+        },
+        "filtered_data": {
+          "$ref": "#/definitions/ChannelData"
+        }
+      }
+    },
+    "CalibrationData": {
+      "type": "object",
+      "properties": {
+        "curve_id": {
+          "type": "string",
+          "description": "Calibration curve identifier"
+        },
+        "type": {
+          "type": "string",
+          "description": "Calibration curve type",
+          "enum": ["linear", "polynomial", "exponential", "lookup_table"],
+          "default": "linear"
+        },
+        "coefficients": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Calibration coefficients (e.g., [slope, intercept] for linear)"
+        },
+        "saturation_threshold_ppm": {
+          "type": "number",
+          "description": "Sensor saturation limit in ppm"
+        },
+        "last_calibrated": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp of last calibration"
+        }
+      }
+    },
+    "ChannelData": {
+      "type": "object",
+      "required": ["sample_format", "samples", "calculated_flux"],
+      "properties": {
+        "sample_format": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Column headers for sample arrays",
+          "examples": [["timestamp_ms", "ppm"], ["timestamp_ms", "celsius"], ["timestamp_ms", "hpa"]]
+        },
+        "sample_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of samples (optional, for redundancy checking)"
+        },
+        "file_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$",
+          "description": "SHA-256 hash for data integrity (optional)"
+        },
+        "samples": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Row of values matching sample_format"
+          },
+          "description": "Time series data"
+        },
+        "calculated_flux": {
+          "$ref": "#/definitions/CalculatedFlux"
+        }
+      }
+    },
+    "CalculatedFlux": {
+      "type": "object",
+      "required": ["slope_ppm_s", "flux_rate_mg_m2_h", "r_squared"],
+      "properties": {
+        "boundary_left_s": {
+          "type": "number",
+          "description": "RANSAC fit start time in seconds (optional)"
+        },
+        "boundary_right_s": {
+          "type": "number",
+          "description": "RANSAC fit end time in seconds (optional)"
+        },
+        "slope_ppm_s": {
+          "type": "number",
+          "description": "Linear regression slope in ppm per second"
+        },
+        "flux_rate_mg_m2_h": {
+          "type": "number",
+          "description": "Calculated flux rate in mg/m²/h"
+        },
+        "flux_error": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Uncertainty estimate (optional)"
+        },
+        "r_squared": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Coefficient of determination"
+        },
+        "qa_qc_flag": {
+          "type": "integer",
+          "description": "Quality flag (0=good, >0=issues)"
+        },
+        "qa_qc_reason": {
+          "type": "string",
+          "description": "Human-readable quality assessment"
+        }
+      }
+    }
+  }
+}

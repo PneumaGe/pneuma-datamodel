@@ -1,0 +1,213 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pneumage.org/schemas/v1.0.0/device-descriptor-schema.json",
+  "title": "PneumaGe Device Descriptor Schema",
+  "version": "1.0.0",
+  "description": "Hardware capabilities and metadata for PneumaGe measurement devices. Transmitted once at BLE connection to describe the physical device configuration.",
+  "type": "object",
+  "required": ["deviceId", "deviceName", "descriptorVersion", "macAddress", "firmwareVersion", "dataModelVersion", "capabilities", "sensors"],
+  "properties": {
+    "deviceId": {
+      "type": "string",
+      "description": "Unique persistent identifier for this device (typically MCU serial number)",
+      "examples": ["A1B2C3D4E5F6G7H8"]
+    },
+    "deviceName": {
+      "type": "string",
+      "description": "Human-readable device name",
+      "examples": ["PneumaGe-Sim", "PneumaGe-Field-001"]
+    },
+    "descriptorVersion": {
+      "type": "integer",
+      "description": "Version of this descriptor format",
+      "minimum": 1,
+      "examples": [1]
+    },
+    "macAddress": {
+      "type": "string",
+      "pattern": "^([0-9A-F]{2}:){5}[0-9A-F]{2}$",
+      "description": "BLE MAC address in uppercase hex format",
+      "examples": ["AA:BB:CC:DD:EE:FF"]
+    },
+    "processorMake": {
+      "type": "string",
+      "description": "Microcontroller manufacturer",
+      "examples": ["Arduino", "Teensy", "Nordic"]
+    },
+    "processorModel": {
+      "type": "string",
+      "description": "Microcontroller model identifier",
+      "examples": ["Nano 33 BLE", "Teensy 4.1", "nRF52840"]
+    },
+    "processorSerial": {
+      "type": "string",
+      "description": "Microcontroller factory serial number",
+      "examples": ["A1B2C3D4E5F6G7H8"]
+    },
+    "firmwareVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Firmware semantic version",
+      "examples": ["1.2.0"]
+    },
+    "dataModelVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Compatible PneumaGe Master Schema version",
+      "examples": ["1.9.0"]
+    },
+    "capabilities": {
+      "type": "array",
+      "description": "List of device capabilities and processing modes",
+      "items": {
+        "type": "string",
+        "enum": ["ransac_onboard", "ransac_remote", "multi_channel", "imu_stabilization", "gps"]
+      },
+      "minItems": 1,
+      "examples": [["ransac_remote", "imu_stabilization"]]
+    },
+    "pump": {
+      "$ref": "#/definitions/PumpDescriptor"
+    },
+    "sensors": {
+      "type": "array",
+      "description": "Array of sensor descriptors attached to this device",
+      "items": {
+        "$ref": "#/definitions/SensorDescriptor"
+      },
+      "minItems": 1
+    }
+  },
+  "definitions": {
+    "PumpDescriptor": {
+      "type": "object",
+      "description": "Pump hardware specifications",
+      "required": ["make", "model"],
+      "properties": {
+        "make": {
+          "type": "string",
+          "description": "Pump manufacturer",
+          "examples": ["Boxer", "KNF", "Parker"]
+        },
+        "model": {
+          "type": "string",
+          "description": "Pump model number",
+          "examples": ["22KD", "N86"]
+        },
+        "serialNumber": {
+          "type": "string",
+          "description": "Pump serial number or identifier",
+          "examples": ["PUMP-SIM-001", "KNF-2024-00123"]
+        },
+        "flowRateMin": {
+          "type": "number",
+          "description": "Minimum flow rate in liters per minute",
+          "minimum": 0,
+          "examples": [0.1]
+        },
+        "flowRateMax": {
+          "type": "number",
+          "description": "Maximum flow rate in liters per minute",
+          "minimum": 0,
+          "examples": [1.0, 5.0]
+        }
+      }
+    },
+    "SensorDescriptor": {
+      "type": "object",
+      "description": "Individual sensor hardware specifications",
+      "required": ["id", "make", "model", "sensorType", "channels"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for this sensor within the device",
+          "examples": ["co2_sensor", "env_sensor", "temp_probe_1"]
+        },
+        "make": {
+          "type": "string",
+          "description": "Sensor manufacturer",
+          "examples": ["GSS", "Sensirion", "Bosch", "Onboard"]
+        },
+        "model": {
+          "type": "string",
+          "description": "Sensor model identifier",
+          "examples": ["SprintIR-W", "SCD40", "BME680", "BMP390/HS3003"]
+        },
+        "serialNumber": {
+          "type": "string",
+          "description": "Sensor serial number (N/A for onboard sensors)",
+          "examples": ["CO2-SIM-001", "SN-2024-12345", "N/A"]
+        },
+        "sensorType": {
+          "type": "string",
+          "description": "Sensor technology type",
+          "enum": ["NDIR", "MEMS", "Electrochemical", "PID", "Thermocouple", "RTD"],
+          "examples": ["NDIR", "MEMS"]
+        },
+        "channels": {
+          "type": "array",
+          "description": "Measurement channels provided by this sensor",
+          "items": {
+            "$ref": "#/definitions/ChannelDescriptor"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "ChannelDescriptor": {
+      "type": "object",
+      "description": "Individual measurement channel specifications",
+      "required": ["id", "name", "unit"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for this channel",
+          "examples": ["co2", "temp_chamber", "press_chamber", "rh_chamber"]
+        },
+        "name": {
+          "type": "string",
+          "description": "Human-readable channel name",
+          "examples": ["CO2", "T_Chamber", "P_Chamber", "RH_Chamber"]
+        },
+        "unit": {
+          "type": "string",
+          "description": "Measurement unit",
+          "examples": ["ppm", "°C", "mBar", "%", "mg/m³"]
+        },
+        "gasType": {
+          "type": "string",
+          "description": "Target gas species (for gas sensors)",
+          "examples": ["CO2", "CH4", "N2O", "H2S"]
+        },
+        "rangeMin": {
+          "type": "number",
+          "description": "Minimum measurement range",
+          "examples": [0, -40]
+        },
+        "rangeMax": {
+          "type": "number",
+          "description": "Maximum measurement range",
+          "examples": [20000, 125, 100]
+        },
+        "resolution": {
+          "type": "number",
+          "description": "Measurement resolution",
+          "minimum": 0,
+          "examples": [1.0, 0.01, 0.1]
+        },
+        "precision": {
+          "type": "number",
+          "description": "Measurement precision/uncertainty (±)",
+          "minimum": 0,
+          "examples": [0.5, 0.1, 3.5]
+        },
+        "sampleRate": {
+          "type": "number",
+          "description": "Sampling frequency in Hz",
+          "minimum": 0,
+          "examples": [2.0, 1.0, 10.0]
+        }
+      }
+    }
+  }
+}

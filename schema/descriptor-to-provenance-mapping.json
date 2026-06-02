@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Device Descriptor to Provenance Mapping",
+  "version": "1.0.0",
+  "description": "Defines how to transform DeviceDescriptor → Provenance",
+  "mappings": {
+    "direct": [
+      {
+        "source": "firmwareVersion",
+        "target": "firmware_version"
+      }
+    ],
+    "computed": [
+      {
+        "target": "system_id",
+        "expression": "deviceId"
+      },
+      {
+        "target": "compute_platform",
+        "expression": "processorMake + ' ' + processorModel"
+      }
+    ],
+    "user_provided": [
+      {
+        "target": "creator",
+        "required": true
+      },
+      {
+        "target": "organization",
+        "required": true
+      },
+      {
+        "target": "project",
+        "required": true
+      }
+    ],
+    "array_transform": [
+      {
+        "source": "sensors",
+        "target": "sensor_payload",
+        "field_mappings": [
+          {"source": "sensorType", "target": "type"},
+          {"source": "model", "target": "model"},
+          {"source": "serialNumber", "target": "serial"},
+          {"source": "channels[0].precision", "target": "precision"}
+        ]
+      }
+    ]
+  }
+}

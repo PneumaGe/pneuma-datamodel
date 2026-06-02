@@ -1,0 +1,40 @@
+{
+  "name": "pneumage-datamodel",
+  "version": "1.9.0",
+  "description": "PneumaGe data model management and code generation system",
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generate-all.js",
+    "generate:dart": "node generators/generate-dart.js",
+    "generate:cpp": "node generators/generate-cpp.js",
+    "generate:python": "node generators/generate-python.js",
+    "generate:descriptor": "node generators/generate-device-descriptor-cpp.js && node generators/generate-device-descriptor-dart.js && node generators/generate-device-descriptor-python.js",
+    "generate:descriptor:cpp": "node generators/generate-device-descriptor-cpp.js",
+    "generate:descriptor:dart": "node generators/generate-device-descriptor-dart.js",
+    "generate:descriptor:python": "node generators/generate-device-descriptor-python.js",
+    "generate:mapper": "node generators/generate-mapper-dart.js",
+    "generate:mapper:cpp": "node generators/generate-mapper-cpp.js",
+    "generate:mapper:ts": "node generators/generate-mapper-typescript.js",
+    "generate:mapper:python": "node generators/generate-mapper-python.js",
+    "test": "npm run test:validation && npm run test:python",
+    "test:validation": "node test/mapper-validation.test.js",
+    "test:python": "python3 test/mapper-validation.test.py",
+    "test:python:models": "python3 generated/python/pneumage_models.py && python3 generated/python/device_descriptor.py",
+    "validate": "node validation/schema-validator.js"
+  },
+  "keywords": [
+    "pneumage",
+    "data-model",
+    "code-generation",
+    "json-schema"
+  ],
+  "author": "PneumaGe Contributors",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "ajv": "^8.12.0",
+    "ajv-formats": "^3.0.1"
+  },
+  "devDependencies": {
+    "prettier": "^3.0.0"
+  }
+}

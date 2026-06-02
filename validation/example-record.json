@@ -1,0 +1,127 @@
+{
+  "version": "1.9.0",
+  "record_uuid": "550e8400-e29b-41d4-a716-446655440000",
+  "provenance": {
+    "creator": "Dr. Jane Smith",
+    "organization": "University Arctic Research Lab",
+    "project": "Alaska Permafrost Study 2026",
+    "operator_id": "JS-001",
+    "system_id": "F4:12:FA:AB:CD:EF",
+    "compute_platform": "Arduino Nano 33 BLE",
+    "firmware_version": "1.2.0",
+    "sensor_payload": [
+      {
+        "type": "NDIR",
+        "model": "GSS SprintIR-W",
+        "serial": "SPRINT-12345",
+        "precision": "±30ppm"
+      },
+      {
+        "type": "PRESSURE",
+        "model": "Bosch BMP390"
+      },
+      {
+        "type": "HUMIDITY",
+        "model": "Sensirion SHT45"
+      }
+    ]
+  },
+  "site_context": {
+    "active_domain": "ARCTIC",
+    "standards_compliance": ["ISO-11083:2020"],
+    "coordinates": {
+      "lat": 68.9916,
+      "lon": -133.7506,
+      "elevation_m": 12.5
+    },
+    "environmental_data": {
+      "ambient_temp_c": -2.3,
+      "barometric_pressure_pa": 101325,
+      "relative_humidity_pct": 75.2
+    },
+    "domain_specifics": {
+      "agriculture": {},
+      "arctic": {
+        "permafrostDepth": 45,
+        "activeLayerThickness": 65,
+        "snowCoverDepth": 12,
+        "thawStatus": "Thawing"
+      },
+      "maritime": {},
+      "volcanology": {}
+    }
+  },
+  "measurement_cycle": {
+    "cycle_id": "20260517-143022-550e8400",
+    "timestamp_start": "2026-05-17T14:30:22.000Z",
+    "chamber_volume_m3": 0.025,
+    "system_volume_m3": 0.028,
+    "system_vitals": {
+      "battery_mv": 3850,
+      "pump_pwm_duty_pct": 60,
+      "chamber_tilt_pitch": 0.5,
+      "chamber_tilt_roll": -0.3,
+      "shock_detected": false
+    },
+    "channels": [
+      {
+        "target_gas": "CO2",
+        "sensor_reference": "SPRINT-12345",
+        "calibration": {
+          "curve_id": "factory-2024-03",
+          "type": "linear",
+          "coefficients": [1.0, 0.0],
+          "saturation_threshold_ppm": 10000.0,
+          "last_calibrated": "2024-03-15T10:00:00.000Z"
+        },
+        "algorithms": {
+          "ransac_threshold": 50.0,
+          "min_samples": 10
+        },
+        "raw_data": {
+          "sample_format": ["timestamp_ms", "ppm"],
+          "sample_count": 120,
+          "samples": [
+            [0, 420.5],
+            [1000, 425.3],
+            [2000, 431.8],
+            [3000, 438.2],
+            [4000, 445.1],
+            [5000, 451.7]
+          ],
+          "calculated_flux": {
+            "boundary_left_s": 5.0,
+            "boundary_right_s": 115.0,
+            "slope_ppm_s": 0.084,
+            "flux_rate_mg_m2_h": 156.3,
+            "flux_error": 8.2,
+            "r_squared": 0.987,
+            "qa_qc_flag": 0,
+            "qa_qc_reason": "good"
+          }
+        },
+        "filtered_data": {
+          "sample_format": ["timestamp_ms", "ppm"],
+          "sample_count": 118,
+          "samples": [
+            [0, 420.5],
+            [1000, 425.3],
+            [2000, 431.8],
+            [3000, 438.2],
+            [4000, 445.1]
+          ],
+          "calculated_flux": {
+            "boundary_left_s": 5.0,
+            "boundary_right_s": 115.0,
+            "slope_ppm_s": 0.086,
+            "flux_rate_mg_m2_h": 159.1,
+            "flux_error": 6.5,
+            "r_squared": 0.992,
+            "qa_qc_flag": 0,
+            "qa_qc_reason": "good"
+          }
+        }
+      }
+    ]
+  }
+}
